@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人文档博物馆</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div id="app" class="app">
+        <!-- 导航栏 -->
+        <nav class="navbar">
+            <div class="navbar-content">
+                <div class="brand">
+                    <i class="fas fa-landmark"></i>
+                    <span>个人文档博物馆</span>
+                </div>
+                <div class="nav-links">
+                    <a href="#timeline" class="nav-link active" data-page="timeline" title="时间轴">
+                        <i class="fas fa-stream" aria-hidden="true"></i>
+                        <span>时间轴</span>
+                    </a>
+                    <a href="#categories" class="nav-link" data-page="categories" title="分类">
+                        <i class="fas fa-folder-open" aria-hidden="true"></i>
+                        <span>分类</span>
+                    </a>
+                    <div class="nav-dropdown" id="analysisDropdown">
+                        <button class="nav-link dropdown-toggle" aria-expanded="false" title="更多">
+                            <i class="fas fa-ellipsis-h" aria-hidden="true"></i>
+                            <span>更多</span>
+                            <i class="fas fa-chevron-down dropdown-arrow" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu" aria-hidden="true">
+                            <a href="#chronicles" class="dropdown-item" data-page="chronicles">
+                                <i class="fas fa-history" aria-hidden="true"></i>
+                                <span>编年史</span>
+                            </a>
+                            <a href="#dashboard" class="dropdown-item" data-page="dashboard">
+                                <i class="fas fa-chart-line" aria-hidden="true"></i>
+                                <span>数据看板</span>
+                            </a>
+                            <a href="#exhibition" class="dropdown-item" data-page="exhibition">
+                                <i class="fas fa-star" aria-hidden="true"></i>
+                                <span>展览</span>
+                            </a>
+                        </div>
+                    </div>
+                    <button class="btn-create" id="btnCreate" aria-label="导入作品" title="导入作品">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        <span>导入作品</span>
+                    </button>
+                    <button class="btn-create" id="btnImport" aria-label="智能导入" style="margin-left: var(--spacing-sm);" title="智能导入">
+                        <i class="fas fa-magic" aria-hidden="true"></i>
+                        <span>智能导入</span>
+                    </button>
+                </div>
+            </div>
+        </nav>
+
+        <!-- 主内容区 -->
+        <main class="main-content">
+            <!-- 搜索和筛选区 -->
+            <section class="search-section">
+                    <div class="search-container">
+                        <div class="search-box">
+                            <i class="fas fa-search search-icon" aria-hidden="true"></i>
+                            <input type="text" id="searchInput" placeholder="搜索作品、IP、标签..." class="search-input" aria-label="搜索作品、IP、标签">
+                            <button class="btn-clear-search" id="btnClearSearch" aria-label="清除搜索">
+                                <i class="fas fa-times"></i>
+                            </button>
+                            <button class="btn-filter" id="btnFilter" aria-label="筛选">
+                                <i class="fas fa-filter" aria-hidden="true"></i>
+                            </button>
+                        </div>
+                        <!-- 搜索标签容器 -->
+                        <div id="searchTags" class="search-tags-container"></div>
+                    </div>
+            </section>
+
+            <!-- 页面内容区 -->
+            <div id="pageContent">
+                <!-- 时间轴页面 -->
+                <section id="timelinePage" class="page active">
+                    <div class="page-header">
+                        <h2 class="page-title">时间轴</h2>
+                        <p class="page-subtitle">按时间顺序浏览你的作品</p>
+                    </div>
+                    <div id="timelineContainer" class="timeline-container"></div>
+                </section>
+
+                <!-- 分类页面 -->
+                <section id="categoriesPage" class="page">
+                    <div class="page-header">
+                        <h2 class="page-title">分类浏览</h2>
+                        <p class="page-subtitle">按类别组织你的知识</p>
+                    </div>
+                    <div id="categoriesContainer" class="categories-container"></div>
+                </section>
+
+                <!-- 编年史页面 -->
+                <section id="chroniclesPage" class="page">
+                    <div class="page-header">
+                        <h2 class="page-title">编年史查询</h2>
+                        <p class="page-subtitle">查看和管理所有编年史</p>
+                        <button class="btn-create" id="btnCreateChronicle" style="margin-top: 1rem;">
+                            <i class="fas fa-plus"></i>
+                            <span>新建编年史</span>
+                        </button>
+                    </div>
+                    <div id="chroniclesContainer" class="chronicles-container"></div>
+                </section>
+
+                <!-- 数据看板页面 -->
+                <section id="dashboardPage" class="page">
+                    <div class="page-header">
+                        <h2 class="page-title">数据看板</h2>
+                        <p class="page-subtitle">洞察你的创作节奏与IP发展脉络</p>
+                    </div>
+
+                    <!-- 视图切换器 -->
+                    <div class="dashboard-tabs">
+                        <button class="dashboard-tab active" data-view="calendar" onclick="switchDashboardView('calendar')">
+                            <i class="fas fa-calendar-alt" aria-hidden="true"></i>
+                            <span>创作日历</span>
+                        </button>
+                        <button class="dashboard-tab" data-view="rhythm" onclick="switchDashboardView('rhythm')">
+                            <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                            <span>创作节奏</span>
+                        </button>
+                        <button class="dashboard-tab" data-view="ip" onclick="switchDashboardView('ip')">
+                            <i class="fas fa-project-diagram" aria-hidden="true"></i>
+                            <span>IP脉络</span>
+                        </button>
+                        <button class="dashboard-tab" data-view="category" onclick="switchDashboardView('category')">
+                            <i class="fas fa-pie-chart" aria-hidden="true"></i>
+                            <span>分类分布</span>
+                        </button>
+                        <button class="dashboard-tab" data-view="timetravel" onclick="switchDashboardView('timetravel')">
+                            <i class="fas fa-clock" aria-hidden="true"></i>
+                            <span>时间穿越</span>
+                        </button>
+                    </div>
+
+                    <!-- 视图容器 -->
+                    <div id="dashboardContent"></div>
+                </section>
+
+                <!-- 展览页面 -->
+                <section id="exhibitionPage" class="page">
+                    <div class="page-header">
+                        <h2 class="page-title">精选展览</h2>
+                        <p class="page-subtitle">你的重要作品与收藏</p>
+                    </div>
+                    <div id="exhibitionContainer" class="exhibition-container"></div>
+                </section>
+            </div>
+        </main>
+
+        <!-- 新建作品弹窗 -->
+        <div id="createModal" class="modal">
+            <div class="modal-overlay" id="modalOverlay"></div>
+            <div class="modal-content modal-large">
+                <div class="modal-header">
+                    <h3 class="modal-title">新建作品</h3>
+                    <button class="btn-close" id="btnCloseModal" aria-label="关闭弹窗">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="workForm" class="work-form">
+                        <form id="workForm" class="work-form">
+                            <!-- 基础信息 -->
+                            <div class="form-section">
+                            <h4 class="section-title"><i class="fas fa-info-circle"></i> 基础信息</h4>
+                            
+                            <div class="form-row">
+                                <div class="form-group flex-2">
+                                    <label class="form-label">标题 <span class="required">*</span></label>
+                                    <input type="text" id="workTitle" class="form-input" placeholder="输入作品标题" required>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">主分类 <span class="required">*</span></label>
+                                    <select id="workMainCategory" class="form-select" required>
+                                        <option value="">选择分类</option>
+                                        <option value="工作文档">工作文档</option>
+                                        <option value="学习笔记">学习笔记</option>
+                                        <option value="创作作品">创作作品</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">简介/摘要</label>
+                                <textarea id="workSummary" class="form-textarea" rows="2" placeholder="简要描述作品内容..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">内容/链接</label>
+                                <div class="content-type-selector">
+                                    <button type="button" class="content-type-btn active" data-type="text" aria-label="选择文本内容">
+                                        <i class="fas fa-file-alt" aria-hidden="true"></i>
+                                        <span>文本内容</span>
+                                    </button>
+                                    <button type="button" class="content-type-btn" data-type="link" aria-label="选择外部链接">
+                                        <i class="fas fa-link" aria-hidden="true"></i>
+                                        <span>外部链接</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="textContentGroup" class="form-group">
+                                <textarea id="workContent" class="form-textarea" rows="6" placeholder="输入作品内容..."></textarea>
+                            </div>
+
+                            <div id="linkContentGroup" class="form-group hidden">
+                                <input type="url" id="workLink" class="form-input" placeholder="https://example.com">
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">封面图片</label>
+                                <div class="cover-upload">
+                                    <input type="file" id="workCover" class="cover-input" accept=".jpg,.jpeg,.png">
+                                    <div class="cover-preview" id="coverPreview">
+                                        <i class="fas fa-image"></i>
+                                        <span>点击或拖拽上传</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">标签</label>
+                                <input type="text" id="workTags" class="form-input" placeholder="标签1, 标签2, 标签3">
+                            </div>
+                        </div>
+
+                        <!-- IP 宇宙 -->
+                        <div class="form-section">
+                            <h4 class="section-title"><i class="fas fa-globe"></i> IP 宇宙</h4>
+                            
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label">IP 类型 <span class="required">*</span></label>
+                                    <select id="workIPType" class="form-select" required>
+                                        <option value="">选择类型</option>
+                                        <option value="原创">原创</option>
+                                        <option value="同人">同人</option>
+                                    </select>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">IP 名称 <span class="required">*</span></label>
+                                    <input type="text" id="workIPName" class="form-input" placeholder="如：星海幻想系列" required>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label">子系列/章节</label>
+                                    <input type="text" id="workSubSeries" class="form-input" placeholder="如：第一卷：起源">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">作品位置</label>
+                                    <input type="text" id="workPosition" class="form-input" placeholder="在 IP 中的序号或位置">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 时间维度 -->
+                        <div class="form-section">
+                            <h4 class="section-title"><i class="fas fa-clock"></i> 时间维度</h4>
+                            
+                            <h5 class="subsection-title">创作时间轴</h5>
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label">开始创作日期</label>
+                                    <input type="date" id="workStartCreateDate" class="form-input">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">发布/完成日期</label>
+                                    <input type="date" id="workPublishDate" class="form-input">
+                                </div>
+                            </div>
+
+                            <h5 class="subsection-title">作品背景时间</h5>
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label">架空时间线</label>
+                                    <select id="workIsFictional" class="form-select">
+                                        <option value="false">否</option>
+                                        <option value="true">是</option>
+                                    </select>
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">时间标签</label>
+                                    <input type="text" id="workTimeTag" class="form-input" placeholder="如：2024-Q3、春秋战国">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 分类体系 -->
+                        <div class="form-section">
+                            <h4 class="section-title"><i class="fas fa-tags"></i> 分类体系</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">体裁/形式</label>
+                                <select id="workGenre" class="form-select">
+                                    <option value="">请先选择主分类</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <!-- 智能关联 -->
+                        <div class="form-section">
+                            <h4 class="section-title"><i class="fas fa-link"></i> 智能关联</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">相关作品</label>
+                                <div class="related-works-selector">
+                                    <input type="text" id="relatedWorksSearch" class="form-input" placeholder="搜索相关作品..." aria-label="搜索相关作品">
+                                    <div id="relatedWorksSuggestions" class="suggestions"></div>
+                                    <div id="selectedRelatedWorks" class="selected-items"></div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group flex-1">
+                                    <label class="form-label">灵感来源</label>
+                                    <input type="text" id="inspirationSource" class="form-input" placeholder="引用的灵感来源" aria-label="灵感来源">
+                                </div>
+                                <div class="form-group flex-1">
+                                    <label class="form-label">衍生作品</label>
+                                    <input type="text" id="derivedWorks" class="form-input" placeholder="由此作品衍生的作品" aria-label="衍生作品">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 编年史关联 -->
+                        <div class="form-section">
+                            <h4 class="section-title"><i class="fas fa-history"></i> 编年史</h4>
+                            
+                            <div class="form-group">
+                                <label class="form-label">关联编年史</label>
+                                <select id="workChronicle" class="form-select">
+                                    <option value="">无</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">或创建简单时间线</label>
+                                <button type="button" class="btn-inline" id="btnCreateSimpleTimeline" aria-label="添加时间节点">
+                                    <i class="fas fa-plus" aria-hidden="true"></i>
+                                    添加时间节点
+                                </button>
+                                <div id="simpleTimeline" class="simple-timeline"></div>
+                            </div>
+                        </div>
+
+                        <div class="form-actions">
+                            <button type="button" class="btn-secondary" id="btnCancel">取消</button>
+                            <button type="submit" class="btn-primary">保存作品</button>
+                        </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 智能导入弹窗 -->
+        <div id="importModal" class="modal">
+            <div class="modal-overlay" id="importOverlay"></div>
+            <div class="modal-content modal-extra-large">
+                <div class="modal-header">
+                    <h3 class="modal-title"><i class="fas fa-magic"></i> 智能导入</h3>
+                    <button class="btn-close" id="btnCloseImport" aria-label="关闭弹窗">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- 导入步骤提示 -->
+                    <div class="import-steps">
+                        <div class="import-step-item" id="importStepIndicator1">
+                            <div class="step-number">1</div>
+                            <div class="step-content">
+                                <h5>提供内容</h5>
+                                <p>粘贴链接或直接粘贴文章内容</p>
+                            </div>
+                        </div>
+                        <div class="import-step-item" id="importStepIndicator2">
+                            <div class="step-number">2</div>
+                            <div class="step-content">
+                                <h5>AI分析</h5>
+                                <p>自动提取标题、分类、标签等信息</p>
+                            </div>
+                        </div>
+                        <div class="import-step-item" id="importStepIndicator3">
+                            <div class="step-number">3</div>
+                            <div class="step-content">
+                                <h5>确认保存</h5>
+                                <p>检查并修改AI提取的信息，然后保存</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- AI配置提示 -->
+                    <div id="aiConfigWarning" class="ai-config-warning hidden">
+                        <i class="fas fa-exclamation-triangle"></i>
+                        <div>
+                            <strong>需要配置AI服务</strong>
+                            <p>请先配置AI API Key才能使用智能导入功能</p>
+                            <button type="button" class="btn-inline btn-primary" onclick="scrollToAiConfig()">
+                                <i class="fas fa-cog"></i> 前往配置
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 步骤1：输入内容 -->
+                    <div id="importStep1" class="import-step">
+                        <div class="import-notice">
+                            <i class="fas fa-info-circle"></i>
+                            <span>由于浏览器安全限制（CORS），部分网站（如小红书、微信公众号）可能无法直接获取。建议直接复制粘贴文章内容。</span>
+                        </div>
+
+                        <div class="import-section">
+                            <h4><i class="fas fa-link"></i> 粘贴链接</h4>
+                            <p class="import-hint">支持：知乎、豆瓣、博客、GitHub、Notion等平台</p>
+                            <p class="import-warning"><i class="fas fa-exclamation-triangle"></i> 注意：部分网站可能因CORS限制无法访问</p>
+                            <div class="import-url-input">
+                                <input type="url" id="importUrl" class="form-input" placeholder="https://..." aria-label="粘贴文章链接">
+                                <button class="btn-analyze" id="btnAnalyzeUrl" aria-label="分析链接" type="button">
+                                    <i class="fas fa-search"></i> 分析
+                                </button>
+                            </div>
+                            <div id="importError" class="import-error hidden"></div>
+                        </div>
+
+                        <div class="import-divider">
+                            <span>或</span>
+                        </div>
+
+                        <div class="import-section">
+                            <h4><i class="fas fa-paste"></i> 粘贴内容 <span class="recommended-badge">推荐</span></h4>
+                            <p class="import-hint">直接粘贴文章内容或文本片段，支持任何网站</p>
+                            <textarea id="importContent" class="form-textarea" placeholder="粘贴文章内容...&#10;&#10;提示：可以复制整个文章内容（包括标题、正文、标签等）粘贴到这里" rows="10" aria-label="粘贴文章内容"></textarea>
+                            <button class="btn-analyze" id="btnAnalyzeContent" aria-label="分析内容" type="button">
+                                <i class="fas fa-search"></i> 分析内容
+                            </button>
+                        </div>
+
+                        <div class="import-config">
+                            <h4><i class="fas fa-cog"></i> AI服务配置</h4>
+
+                            <!-- API使用引导 -->
+                            <div class="api-guide">
+                                <div class="api-guide-header" onclick="toggleApiGuide()">
+                                    <span><i class="fas fa-book"></i> 如何获取API Key？</span>
+                                    <i class="fas fa-chevron-down api-guide-toggle" id="apiGuideToggle"></i>
+                                </div>
+                                <div class="api-guide-content hidden" id="apiGuideContent">
+                                    <div class="api-provider-guide">
+                                        <h5>OpenAI (GPT-4)</h5>
+                                        <ol>
+                                            <li>访问 <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">OpenAI API Keys</a></li>
+                                            <li>登录后点击 "Create new secret key"</li>
+                                            <li>复制生成的 API Key 并粘贴到下方</li>
+                                            <li><strong>费用</strong>：按使用量计费，$0.15/1M tokens</li>
+                                        </ol>
+                                    </div>
+
+                                    <div class="api-provider-guide">
+                                        <h5>Claude (Anthropic)</h5>
+                                        <ol>
+                                            <li>访问 <a href="https://console.anthropic.com/" target="_blank" rel="noopener">Anthropic Console</a></li>
+                                            <li>登录后进入 API Keys 页面</li>
+                                            <li>点击 "Create Key" 创建新密钥</li>
+                                            <li>复制 API Key 并粘贴到下方</li>
+                                            <li><strong>费用</strong>：按使用量计费，$3/1M tokens (Sonnet)</li>
+                                        </ol>
+                                    </div>
+
+                                    <div class="api-provider-guide">
+                                        <h5>DeepSeek</h5>
+                                        <ol>
+                                            <li>访问 <a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noopener">DeepSeek Platform</a></li>
+                                            <li>登录后点击 "创建 API Key"</li>
+                                            <li>复制 API Key 并粘贴到下方</li>
+                                            <li><strong>费用</strong>：免费额度 + 超出部分按量计费</li>
+                                        </ol>
+                                    </div>
+
+                                    <div class="api-security-note">
+                                        <i class="fas fa-shield-alt"></i>
+                                        <div>
+                                            <strong>安全提示</strong>：API Key 仅存储在您的浏览器本地存储中，不会上传到任何服务器。请妥善保管您的密钥。
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label class="form-label">AI服务</label>
+                                    <select id="aiProvider" class="form-select" onchange="updateAiProviderGuide()">
+                                        <option value="openai">OpenAI (GPT-4)</option>
+                                        <option value="claude">Claude (Sonnet)</option>
+                                        <option value="deepseek">DeepSeek</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">API Key</label>
+                                    <input type="password" id="aiApiKey" class="form-input" placeholder="输入API Key" aria-label="AI API Key">
+                                    <small class="form-hint" id="apiKeyHint">格式：sk-xxxxxxxx</small>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label flex-1">
+                                    <input type="checkbox" id="generateSummary" checked>
+                                    自动生成简介
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 步骤2：确认与微调 -->
+                    <div id="importStep2" class="import-step hidden">
+                        <div class="import-preview-header">
+                            <h4><i class="fas fa-edit"></i> 确认与微调</h4>
+                            <button class="btn-back" id="btnBackImport" type="button">
+                                <i class="fas fa-arrow-left"></i> 重新输入
+                            </button>
+                        </div>
+
+                        <div class="import-work-form">
+                            <!-- 基础信息 -->
+                            <div class="form-section">
+                                <h5><i class="fas fa-info-circle"></i> 基础信息</h5>
+                                <div class="form-row">
+                                    <div class="form-group flex-2">
+                                        <label class="form-label">标题</label>
+                                        <input type="text" id="importTitle" class="form-input" placeholder="作品标题">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">主分类</label>
+                                        <select id="importMainCategory" class="form-select">
+                                            <option value="工作文档">工作文档</option>
+                                            <option value="学习笔记">学习笔记</option>
+                                            <option value="创作作品">创作作品</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">简介</label>
+                                    <textarea id="importSummary" class="form-textarea" rows="3" placeholder="作品简介"></textarea>
+                                </div>
+                            </div>
+
+                            <!-- 分类建议 -->
+                            <div class="form-section">
+                                <h5><i class="fas fa-tags"></i> AI分类建议</h5>
+                                <div class="ai-suggestions">
+                                    <div class="suggestion-item">
+                                        <span class="suggestion-label">体裁/形式</span>
+                                        <select id="importGenre" class="form-select"></select>
+                                        <span class="suggestion-confidence">置信度: <span id="genreConfidence">--</span></span>
+                                    </div>
+                                    <div class="suggestion-item">
+                                        <span class="suggestion-label">IP匹配</span>
+                                        <input type="text" id="importIPName" class="form-input" placeholder="IP名称（如有）">
+                                        <select id="importIPType" class="form-select">
+                                            <option value="">无IP</option>
+                                            <option value="原创IP">原创IP</option>
+                                            <option value="同人创作">同人创作</option>
+                                            <option value="官方IP衍生">官方IP衍生</option>
+                                        </select>
+                                    </div>
+                                    <div class="suggestion-item">
+                                        <span class="suggestion-label">推荐标签</span>
+                                        <div id="importTagsContainer" class="import-tags-preview"></div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 时间信息 -->
+                            <div class="form-section">
+                                <h5><i class="fas fa-clock"></i> 时间信息</h5>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label class="form-label">创作日期</label>
+                                        <input type="date" id="importCreateDate" class="form-input">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">是否架空时间线</label>
+                                        <select id="importIsFictional" class="form-select">
+                                            <option value="否">否</option>
+                                            <option value="是">是</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label class="form-label">时间标签</label>
+                                    <input type="text" id="importTimeTag" class="form-input" placeholder="例如：2023年春、古代等">
+                                </div>
+                                <div class="info-item full">
+                                    <span class="info-label">AI时间分析</span>
+                                    <div id="timeAnalysis" class="time-analysis"></div>
+                                </div>
+                            </div>
+
+                            <!-- 内容摘要 -->
+                            <div class="form-section">
+                                <h5><i class="fas fa-file-alt"></i> 内容关键摘要</h5>
+                                <div id="contentSummary" class="content-summary"></div>
+                            </div>
+
+                            <!-- 完整内容 -->
+                            <div class="form-section">
+                                <h5><i class="fas fa-file"></i> 完整内容</h5>
+                                <textarea id="importFullContent" class="form-textarea" rows="10" placeholder="完整内容（可编辑）"></textarea>
+                            </div>
+                        </div>
+
+                        <div class="import-actions">
+                            <button class="btn-secondary" id="btnCancelImport" type="button">
+                                <i class="fas fa-times"></i> 取消
+                            </button>
+                            <button class="btn-primary" id="btnSaveImport" type="button">
+                                <i class="fas fa-save"></i> 保存作品
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 作品详情弹窗 -->
+        <div id="detailModal" class="modal">
+            <div class="modal-overlay" id="detailOverlay"></div>
+            <div class="modal-content modal-extra-large">
+                <div class="modal-header">
+                    <h3 class="modal-title" id="detailTitle">作品详情</h3>
+                    <button class="btn-close" id="btnCloseDetail" aria-label="关闭弹窗">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="detail-layout">
+                        <!-- 左侧：主要内容 -->
+                        <div class="detail-main">
+                            <!-- 封面 -->
+                            <div class="detail-cover" id="detailCover">
+                                <img src="" alt="作品封面" id="detailCoverImg">
+                            </div>
+
+                            <!-- 基础信息 -->
+                            <div class="detail-section">
+                                <h4><i class="fas fa-info-circle"></i> 基础信息</h4>
+                                <div class="detail-info-grid">
+                                    <div class="info-item">
+                                        <span class="info-label">主分类</span>
+                                        <span class="info-value" id="detailMainCategory"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">体裁/形式</span>
+                                        <span class="info-value" id="detailGenre"></span>
+                                    </div>
+                                    <div class="info-item full">
+                                        <span class="info-label">简介</span>
+                                        <p class="info-value text" id="detailSummary"></p>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- IP 宇宙 -->
+                            <div class="detail-section">
+                                <h4><i class="fas fa-globe"></i> IP 宇宙</h4>
+                                <div class="detail-info-grid">
+                                    <div class="info-item">
+                                        <span class="info-label">IP 类型</span>
+                                        <span class="info-value" id="detailIPType"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">IP 名称</span>
+                                        <span class="info-value" id="detailIPName"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">子系列/章节</span>
+                                        <span class="info-value" id="detailSubSeries"></span>
+                                    </div>
+                                    <div class="info-item">
+                                        <span class="info-label">作品位置</span>
+                                        <span class="info-value" id="detailPosition"></span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 时间维度 -->
+                            <div class="detail-section">
+                                <h4><i class="fas fa-clock"></i> 时间维度</h4>
+                                <div class="timeline-cards">
+                                    <div class="timeline-card">
+                                        <h5>创作时间轴</h5>
+                                        <div class="timeline-events-list" id="creationTimeline"></div>
+                                    </div>
+                                    <div class="timeline-card">
+                                        <h5>作品背景时间</h5>
+                                        <div class="info-item">
+                                            <span class="info-label">架空时间线</span>
+                                            <span class="info-value" id="detailIsFictional"></span>
+                                        </div>
+                                        <div class="info-item">
+                                            <span class="info-label">时间标签</span>
+                                            <span class="info-value" id="detailTimeTag"></span>
+                                        </div>
+                                        <div id="backgroundTimelineContainer" class="background-timeline hidden">
+                                            <h6>编年史（鱼骨图）</h6>
+                                            <div id="fishboneTimeline" class="fishbone-timeline"></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- 智能关联 -->
+                            <div class="detail-section">
+                                <h4><i class="fas fa-link"></i> 智能关联</h4>
+                                <div class="related-list" id="relatedWorksList"></div>
+                                <div class="info-item full">
+                                    <span class="info-label">灵感来源</span>
+                                    <span class="info-value" id="detailInspiration"></span>
+                                </div>
+                                <div class="info-item full">
+                                    <span class="info-label">衍生作品</span>
+                                    <span class="info-value" id="detailDerived"></span>
+                                </div>
+                            </div>
+
+                            <!-- 标签 -->
+                            <div class="detail-section">
+                                <h4><i class="fas fa-tags"></i> 标签</h4>
+                                <div class="tags-list" id="detailTags"></div>
+                            </div>
+                        </div>
+
+                        <!-- 右侧：内容和操作 -->
+                        <div class="detail-sidebar">
+                            <!-- 内容展示 -->
+                            <div class="detail-content-section">
+                                <h4>完整内容</h4>
+                                <div id="detailContent" class="detail-content-body"></div>
+                            </div>
+
+                            <!-- 操作按钮 -->
+                            <div class="detail-actions">
+                                <button class="t-button t-button--primary" id="btnEditWork" aria-label="编辑作品">
+                                    <i class="fas fa-edit" aria-hidden="true"></i>
+                                    <span>编辑</span>
+                                </button>
+                                <button class="t-button t-button--outline" id="btnStarWork" aria-label="收藏作品">
+                                    <i class="far fa-star" aria-hidden="true"></i>
+                                    <span>收藏</span>
+                                </button>
+                                <button class="t-button t-button--ghost" id="btnPinWork" aria-label="置顶作品">
+                                    <i class="fas fa-thumbtack" aria-hidden="true"></i>
+                                    <span>置顶</span>
+                                </button>
+                                <button class="t-button t-button--error" id="btnDeleteWork" aria-label="删除作品">
+                                    <i class="fas fa-trash" aria-hidden="true"></i>
+                                    <span>删除</span>
+                                </button>
+                            </div>
+
+                            <!-- 评论 -->
+                            <div class="detail-comments">
+                                <h4>评论</h4>
+                                <div class="comment-input">
+                                    <input type="text" id="commentInput" class="comment-input-field" placeholder="添加评论..." aria-label="添加评论">
+                                    <button class="btn-comment" id="btnAddComment" aria-label="发送评论">
+                                        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+                                    </button>
+                                </div>
+                                <div id="commentsList" class="comments-list"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 新建编年史弹窗 -->
+        <div id="chronicleModal" class="modal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content modal-extra-large">
+                <div class="modal-header">
+                    <h3 class="modal-title">新建编年史</h3>
+                    <button class="t-button t-button--ghost t-button--size-s btn-close" aria-label="关闭弹窗">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <form id="chronicleForm" class="chronicle-form">
+                        <div class="form-row">
+                            <div class="form-group flex-1">
+                                <label class="form-label">标题</label>
+                                <input type="text" id="chronicleTitle" class="form-input" placeholder="编年史标题" required>
+                            </div>
+                            <div class="form-group flex-1">
+                                <label class="form-label">时间标签</label>
+                                <input type="text" id="chronicleTimeTag" class="form-input" placeholder="如：春秋战国">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">描述</label>
+                            <textarea id="chronicleDescription" class="form-textarea" rows="2" placeholder="编年史描述..."></textarea>
+                        </div>
+                        <div class="form-actions">
+                            <button type="button" class="t-button t-button--ghost btn-cancel">取消</button>
+                            <button type="submit" class="t-button t-button--primary">创建</button>
+                        </div>
+                    </form>
+
+                    <div class="fishbone-editor">
+                        <h4>鱼骨流程图编辑</h4>
+                        <div id="fishboneEditor" class="fishbone-canvas">
+                            <div class="fishbone-head">
+                                <input type="text" id="chronicleCentralEvent" class="fishbone-input" placeholder="中心事件" aria-label="中心事件" value="">
+                            </div>
+                            <div class="fishbone-bones">
+                                <div class="fishbone-bone top-bone">
+                                    <div class="bone-label">原因/背景</div>
+                                    <div class="bone-inputs" id="topBoneInputs"></div>
+                                </div>
+                                <div class="fishbone-bone bottom-bone">
+                                    <div class="bone-label">结果/影响</div>
+                                    <div class="bone-inputs" id="bottomBoneInputs"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <button type="button" class="t-button t-button--outline" id="btnAddBoneTop">
+                            <i class="fas fa-plus"></i> 添加原因/背景
+                        </button>
+                        <button type="button" class="t-button t-button--outline" id="btnAddBoneBottom">
+                            <i class="fas fa-plus"></i> 添加结果/影响
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 加载提示 -->
+        <div id="loadingOverlay" class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <p>加载中...</p>
+        </div>
+
+        <!-- 筛选弹窗 -->
+        <div id="filterModal" class="modal">
+            <div class="modal-overlay" id="filterModalOverlay"></div>
+            <div class="modal-content modal-filter">
+                <div class="modal-header">
+                    <h3 class="modal-title">快速筛选</h3>
+                    <button class="btn-close" id="btnCloseFilterModal" aria-label="关闭弹窗">
+                        <i class="fas fa-times" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="filter-section">
+                        <h4 class="filter-section-title"><i class="fas fa-folder"></i> 按分类筛选</h4>
+                        <div class="filter-categories">
+                            <button class="filter-category-btn" data-category="工作文档" onclick="applyQuickFilter('分类', '工作文档')">
+                                <i class="fas fa-briefcase"></i>
+                                <span>工作文档</span>
+                            </button>
+                            <button class="filter-category-btn" data-category="学习笔记" onclick="applyQuickFilter('分类', '学习笔记')">
+                                <i class="fas fa-graduation-cap"></i>
+                                <span>学习笔记</span>
+                            </button>
+                            <button class="filter-category-btn" data-category="创作作品" onclick="applyQuickFilter('分类', '创作作品')">
+                                <i class="fas fa-palette"></i>
+                                <span>创作作品</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h4 class="filter-section-title"><i class="fas fa-tags"></i> 常用标签</h4>
+                        <div class="filter-tags" id="filterTagsList">
+                            <!-- 动态生成常用标签 -->
+                        </div>
+                    </div>
+
+                    <div class="filter-section">
+                        <h4 class="filter-section-title"><i class="fas fa-clock"></i> 时间筛选</h4>
+                        <div class="filter-time">
+                            <button class="filter-time-btn" onclick="applyQuickFilter('日期', '本月')">
+                                <i class="fas fa-calendar-day"></i>
+                                <span>本月</span>
+                            </button>
+                            <button class="filter-time-btn" onclick="applyQuickFilter('日期', '近三月')">
+                                <i class="fas fa-calendar-alt"></i>
+                                <span>近三月</span>
+                            </button>
+                            <button class="filter-time-btn" onclick="applyQuickFilter('日期', '今年')">
+                                <i class="fas fa-calendar"></i>
+                                <span>今年</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button class="btn-secondary" onclick="clearAllFilters()">
+                            <i class="fas fa-undo"></i> 清除筛选
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toast 提示 -->
+        <div id="toast" class="toast"></div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.0/Sortable.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
